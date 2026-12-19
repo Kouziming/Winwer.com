@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>登录 - Winwer 官方网站</title>
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+
+<div class="global-overlay"></div>
+<div id="site-header"></div>
+
+<main class="auth-wrap">
+  <div class="auth-card">
+    <svg class="logo-svg" viewBox="0 0 88 88" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <rect x="0" y="0" width="40" height="40" rx="1.5"></rect>
+      <rect x="48" y="0" width="40" height="40" rx="1.5"></rect>
+      <rect x="0" y="48" width="40" height="40" rx="1.5"></rect>
+      <rect x="48" y="48" width="40" height="40" rx="1.5"></rect>
+    </svg>
+    <h1>登录 Winwer</h1>
+    <p class="hint">使用姓名和密码登录，查看你的刘寇国黑金卡</p>
+
+    <form id="loginForm" autocomplete="off">
+      <div class="field">
+        <label for="name">姓名</label>
+        <input id="name" name="name" type="text" placeholder="请输入姓名" required>
+      </div>
+      <div class="field">
+        <label for="pwd">密码</label>
+        <input id="pwd" name="pwd" type="password" placeholder="请输入密码" required>
+      </div>
+      <button class="btn btn--block" type="submit" id="submitBtn">登录</button>
+    </form>
+
+    <div class="auth-msg" id="msg"></div>
+
+    <div class="auth-note">
+      演示账号（姓名 + 密码）：<br>
+      <code>寇梓茗</code> / <code>10001</code> · 管理员<br>
+      <code>刘禹辰</code> / <code>10002</code> · 管理员<br>
+      <code>张漪轩</code> / <code>10003</code><br>
+      <code>李云朗</code> / <code>10004</code><br>
+      管理员登录后直接进入后台。所有人默认持有刘寇国黑金卡。
+    </div>
+  </div>
+</main>
+
+<footer id="site-footer"></footer>
+
+<script src="assets/site.js"></script>
+<script>
+(function(){
+  var params = new URLSearchParams(location.search);
+  var next = params.get('next') || '';
+  var msg = document.getElementById('msg');
+  var btn = document.getElementById('submitBtn');
+
+  var already = Winwer.currentUser();
+  if (already) {
+    msg.className = 'auth-msg ok';
+    msg.innerHTML = '你已以 <b>' + Winwer.esc(already.name) + '</b> 的身份登录 · <a href="' + (already.admin ? 'admin.html' : 'account.html') + '">进入</a> · <a href="#" id="outLink">退出登录</a>';
+    var out = document.getElementById('outLink');
+    if (out) out.addEventListener('click', function(e){
+      e.preventDefault();
+      Winwer.logout();
+      location.reload();
+    });
+  }
+
+  document.getElementById('loginForm').addEventListener('submit', function(e){
+    e.preventDefault();
+    var name = document.getElementById('name').value.trim();
+    var pwd = document.getElementById('pwd').value.trim();
+    if (!name || !pwd) return;
+
+    var r = Winwer.login(name, pwd);
+    if (!r.ok) {
+      msg.className = 'auth-msg err';
+      msg.textContent = r.msg;
+      document.getElementById('pwd').select();
+      return;
+    }
+    btn.disabled = true;
+    btn.textContent = '登录中…';
+    msg.className = 'auth-msg ok';
+    msg.textContent = '登录成功，正在' + (r.admin ? '进入后台' : '打开你的黑金卡') + '…';
+    var target = next || (r.admin ? 'admin.html' : 'account.html');
+    setTimeout(function(){ location.href = target; }, 620);
+  });
+})();
+</script>
+</body>
+</html>

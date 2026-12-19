@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>我的账户 - Winwer 官方网站</title>
+<link rel="stylesheet" href="assets/site.css">
+<style>
+  .acct-title{max-width:1024px;margin:0 auto;padding:36px 20px 0}
+  .acct-title h1{font-size:clamp(28px,3.6vw,40px);font-weight:600;letter-spacing:-.015em}
+  .acct-title p{font-size:14px;color:var(--muted);margin-top:6px}
+  .benefit{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+  .benefit span{font-size:12px;background:rgba(212,175,55,.12);color:#8a6c1f;padding:6px 11px;border-radius:980px}
+  .order-tools{display:flex;gap:10px;margin-top:12px}
+  .live-dot{width:6px;height:6px;border-radius:50%;background:#07c160;display:inline-block;margin-right:6px;animation:blink 1.6s infinite}
+  @keyframes blink{0%,100%{opacity:1}50%{opacity:.25}}
+</style>
+</head>
+<body>
+
+<div class="global-overlay"></div>
+<div id="site-header"></div>
+
+<main>
+  <div class="acct-title">
+    <h1 id="hello">我的账户</h1>
+    <p>刘寇国黑金卡 · 全场通行 · 余额实时更新</p>
+  </div>
+
+  <div class="acct-grid">
+    <section class="panel">
+      <h2>我的刘寇国黑金卡</h2>
+      <p class="panel-sub">下单时可直接从卡内余额扣款</p>
+      <div class="card-stage">
+        <div class="blackcard">
+          <div class="c-top">
+            <div class="c-brand">刘寇国<small>LIUKOUGUO × WINWER</small></div>
+            <div class="c-tier">黑金卡</div>
+          </div>
+          <div class="c-chip"></div>
+          <div class="c-num" id="cardNo">—</div>
+          <div class="c-bottom">
+            <div class="c-holder">持卡人<b id="cardHolder">—</b></div>
+            <div class="c-bal"><em>BALANCE</em><b id="cardBal">—</b></div>
+          </div>
+        </div>
+      </div>
+      <div class="bal-row">
+        <span class="num" id="balNum">0</span><span class="unit">RMB 可用余额</span>
+      </div>
+      <div class="bal-actions">
+        <a class="btn btn--gold" href="recharge.html">充值</a>
+        <a class="btn btn--ghost" href="shop.html">去购物</a>
+        <button class="btn btn--ghost" id="logoutBtn" type="button">退出登录</button>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>账户信息</h2>
+      <p class="panel-sub">卡号与等级为本站虚拟数据</p>
+      <div style="margin-top:12px">
+        <div class="kv"><span>持卡人</span><b id="infoName">—</b></div>
+        <div class="kv"><span>卡号</span><b id="infoNo">—</b></div>
+        <div class="kv"><span>会员等级</span><b>刘寇国黑金卡</b></div>
+        <div class="kv"><span>开卡日期</span><b id="infoSince">—</b></div>
+        <div class="kv"><span>累计消费</span><b id="infoSpent">—</b></div>
+        <div class="kv"><span>订单数量</span><b id="infoCount">—</b></div>
+        <div class="kv"><span>限购额度</span><b id="infoQuota">—</b></div>
+      </div>
+      <div class="benefit">
+        <span>全场免运费</span><span>专属客服</span><span>24 期免息</span><span>优先发货</span>
+      </div>
+    </section>
+  </div>
+
+  <div class="wrap" style="padding-bottom:80px">
+    <section class="panel" id="orders">
+      <h2>订单与物流 <span style="font-size:12px;color:var(--muted);font-weight:400"><span class="live-dot"></span>实时</span></h2>
+      <p class="panel-sub">物流状态会随时间自动推进（演示按秒推进）</p>
+      <div id="orderList"></div>
+    </section>
+  </div>
+</main>
+
+<footer id="site-footer"></footer>
+
+<script src="assets/site.js"></script>
+<script>
+(function(){
+  if (!Winwer.requireLogin('account.html')) return;
+  var u = Winwer.currentUser();
+  if (!u) return;
+
+  var params = new URLSearchParams(location.search);
+  if (params.get('denied') === '1') {
+    Winwer.toast('该页面仅管理员可访问，已返回你的账户');
+  }
+
+  document.getElementById('hello').textContent = u.name + '，你好';
+  document.getElementById('cardNo').textContent = u.cardNo;
+  document.getElementById('cardHolder').textContent = u.name;
+  document.getElementById('cardBal').textContent = Winwer.money(u.balance);
+  document.getElementById('balNum').textContent = Winwer.num(u.balance);
+  document.getElementById('infoName').textContent = u.name + (u.admin ? '（管理员）' : '');
+  document.getElementById('infoNo').textContent = u.cardNo;
+  document.getElementById('infoSince').textContent = u.since;
+  document.getElementById('infoSpent').textContent = Winwer.money(u.orders.reduce(function(a, o){ return a + o.price; }, 0));
+  document.getElementById('infoCount').textContent = u.orders.length + ' 笔';
+  var leftQ = Winwer.quotaLeft(u);
+  document.getElementById('infoQuota').innerHTML =
+    '已购 ' + Winwer.purchasedUnits(u) + ' / ' + Winwer.PURCHASE_LIMIT + ' 件' +
+    (leftQ === 0 ? ' <span style="color:#c9342f">（已达上限）</span>' : '（还可购 ' + leftQ + ' 件）');
+
+  document.getElementById('logoutBtn').addEventListener('click', function(){
+    Winwer.logout();
+    location.href = 'index.html';
+  });
+
+  var list = document.getElementById('orderList');
+  var liveOrderId = params.get('new') || '';
+
+  function render(){
+    var me = Winwer.currentUser();
+    if (!me) return;
+    var orders = me.orders.slice(0, 8);
+    if (!orders.length) {
+      list.innerHTML = '<div class="empty">还没有订单。下一台设备，也许就是它。<br>' +
+        '<a class="btn btn--sm" href="shop.html">去商店看看</a></div>';
+      return;
+    }
+    list.innerHTML = orders.map(function(o){
+      var st = Winwer.orderStatus(o);
+      var eta = Winwer.fmtTime(Winwer.etaTs(o)).replace(/-/g, '/');
+      return '<div class="order" data-order="' + o.id + '">' +
+        '<div class="order-head">' +
+          '<img src="' + o.img + '" alt="">' +
+          '<div><div class="o-name">' + Winwer.esc(o.name) + '</div>' +
+          '<div class="o-meta">' + Winwer.esc(o.subtitle) + ' · ' + o.id + ' · ' + Winwer.fmtTime(o.ts) + '</div></div>' +
+          '<div class="o-price">' + Winwer.money(o.price) + '<small>已支付</small></div>' +
+        '</div>' +
+        '<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">' +
+          Winwer.statusHTML(o) +
+          '<span class="delivery-note">' + (st.done ? '已送达 ' + Winwer.fmtTime(Winwer.etaTs(o)) : '预计送达 ' + eta) + '</span>' +
+        '</div>' +
+        Winwer.timelineHTML(o) +
+      '</div>';
+    }).join('');
+  }
+  render();
+  setInterval(render, 1000);
+
+  if (liveOrderId) {
+    setTimeout(function(){
+      var el = document.querySelector('[data-order="' + liveOrderId + '"]');
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }, 300);
+  } else if (location.hash === '#orders') {
+    setTimeout(function(){
+      var el = document.getElementById('orders');
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 200);
+  }
+})();
+</script>
+</body>
+</html>

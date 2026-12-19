@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Winwer Mac - 官方网站</title>
+<link rel="stylesheet" href="assets/site.css">
+<style>
+  .cat-hero{text-align:center;padding:64px 20px 10px}
+  .cat-hero h1{font-size:clamp(40px,6vw,68px);font-weight:600;letter-spacing:-.02em;line-height:1.04}
+  .cat-hero p{font-size:clamp(18px,2.2vw,24px);color:var(--muted);margin-top:12px}
+  .spec-band{max-width:1024px;margin:12px auto 0;padding:0 12px;display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  .spec{background:#f5f5f7;border-radius:18px;padding:30px 26px}
+  .spec .k{font-size:12px;color:var(--muted)}
+  .spec .v{font-size:26px;font-weight:600;letter-spacing:-.01em;margin-top:6px}
+  .spec .d{font-size:13px;color:var(--muted);margin-top:6px}
+  @media (max-width:900px){.spec-band{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<div class="global-overlay"></div>
+<div id="site-header"></div>
+
+<main>
+  <section class="cat-hero reveal">
+    <h1>Winwer Mac</h1>
+    <p>性能，一步到位。</p>
+    <div style="margin-top:24px;display:flex;justify-content:center;gap:26px;font-size:16px">
+      <a href="shop.html#mac">选购全部 Mac ›</a>
+      <a href="buy.html?id=winwer-macbook">了解 Mac book Ultra XDR ›</a>
+    </div>
+  </section>
+
+  <section class="grid-products" id="grid"></section>
+
+  <section class="spec-band reveal">
+    <div class="spec"><div class="k">芯片</div><div class="v">W4 Pro / Max</div><div class="d">最高 16 核 CPU、40 核 GPU</div></div>
+    <div class="spec"><div class="k">显示屏</div><div class="v">XDR 1600 尼特</div><div class="d">峰值亮度，ProMotion 自适应刷新</div></div>
+    <div class="spec"><div class="k">续航</div><div class="v">最长 24 小时</div><div class="d">一天工作不用找插座</div></div>
+  </section>
+
+  <section class="band reveal">
+    <h2>从 PC 换成 Mac。</h2>
+    <p class="tagline">该有的都有，该快的更快。</p>
+    <p class="body">数据迁移、软件适配、使用习惯，我们一步步帮你搬过来。买 Mac 支持黑金卡直付与 24 期免息。</p>
+    <div class="links">
+      <a href="shop.html#mac">查看全部 Mac</a>
+      <a href="feedback.html">预约一对一辅导</a>
+    </div>
+  </section>
+</main>
+
+<footer id="site-footer"></footer>
+
+<script src="assets/site.js"></script>
+<script>
+(function(){
+  document.getElementById('grid').innerHTML = Winwer.PRODUCTS
+    .filter(function(p){ return p.cat === 'mac'; })
+    .map(function(p){ return Winwer.cardHTML(p); }).join('');
+})();
+</script>
+</body>
+</html>

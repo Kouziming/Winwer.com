@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>后台 - Winwer 官方网站</title>
+<link rel="stylesheet" href="assets/site.css">
+<style>
+  .admin-head{max-width:1024px;margin:0 auto;padding:36px 20px 0;display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  .admin-head h1{font-size:clamp(28px,3.6vw,40px);font-weight:600;letter-spacing:-.015em}
+  .admin-head p{font-size:13px;color:var(--muted);margin-top:6px}
+  .admin-body{max-width:1024px;margin:0 auto;padding:0 20px 90px}
+  .admin-panel{background:#fff;border:1px solid #ececef;border-radius:22px;padding:24px;margin-top:20px}
+  .admin-panel h2{font-size:18px;font-weight:600}
+  .admin-panel .sub{font-size:12px;color:var(--muted);margin-top:4px}
+  .link-btn{background:none;border:0;color:var(--link);cursor:pointer;font-size:12px;padding:4px 6px}
+  .link-btn:hover{text-decoration:underline}
+  .detail-row td{background:#fafafb;padding:0!important}
+  .detail-box{padding:14px 16px}
+  .mini-order{display:flex;align-items:center;gap:10px;font-size:12px;padding:8px 0;border-bottom:1px dashed #eaeaee}
+  .mini-order:last-child{border-bottom:0}
+  .mini-order img{width:36px;height:36px;object-fit:contain;background:#f5f5f7;border-radius:8px;padding:4px;mix-blend-mode:multiply}
+  .mini-order .mo-name{font-weight:500;color:var(--text)}
+  .mini-order .mo-meta{color:var(--muted)}
+  .mini-order .mo-right{margin-left:auto;text-align:right;color:var(--muted)}
+  .fb-item{font-size:13px;padding:12px 0;border-bottom:1px solid #f4f4f6}
+  .fb-item:last-child{border-bottom:0}
+  .fb-item .fb-meta{font-size:11px;color:var(--muted);margin-top:4px}
+  .empty-mini{font-size:12px;color:var(--muted);padding:10px 0}
+</style>
+</head>
+<body>
+
+<div class="global-overlay"></div>
+<div id="site-header"></div>
+
+<main>
+  <div class="admin-head">
+    <div>
+      <h1>后台管理</h1>
+      <p id="adminWho">—</p>
+    </div>
+    <div style="display:flex;gap:10px">
+      <a class="btn btn--ghost btn--sm" href="account.html">我的账户</a>
+      <button class="btn btn--sm" id="resetBtn" type="button">重置演示数据</button>
+    </div>
+  </div>
+
+  <section class="admin-stats" id="stats"></section>
+
+  <div class="admin-body">
+    <section class="admin-panel">
+      <h2>用户与黑金卡</h2>
+      <p class="sub">点击「订单」可以展开该用户最近的订单和物流状态</p>
+      <table class="table" style="margin-top:14px">
+        <thead>
+          <tr>
+            <th>持卡人</th><th>卡号</th><th>余额</th><th>订单</th><th>累计消费</th><th style="text-align:right">操作</th>
+          </tr>
+        </thead>
+        <tbody id="userRows"></tbody>
+      </table>
+    </section>
+
+    <section class="admin-panel">
+      <h2>用户反馈</h2>
+      <p class="sub">来自「意见反馈」页面提交的内容</p>
+      <div id="fbList" style="margin-top:10px"></div>
+    </section>
+  </div>
+</main>
+
+<footer id="site-footer"></footer>
+
+<script src="assets/site.js"></script>
+<script>
+(function(){
+  if (!Winwer.requireAdmin()) return;
+  var me = Winwer.currentUser();
+  document.getElementById('adminWho').textContent = '当前管理员：' + me.name + ' · 刘寇国黑金卡 ' + me.cardNo;
+
+  function render(){
+    var s = Winwer.state();
+    var names = Object.keys(s.users);
+    var totalBal = 0, totalOrders = 0, totalSpent = 0;
+    names.forEach(function(n){
+      var u = s.users[n];
+      totalBal += u.balance;
+      totalOrders += (u.orders || []).length;
+      (u.orders || []).forEach(function(o){ totalSpent += o.price; });
+    });
+
+    document.getElementById('stats').innerHTML =
+      '<div class="stat"><div class="k">持卡人数</div><div class="v">' + names.length + '</div></div>' +
+      '<div class="stat"><div class="k">卡内总余额</div><div class="v">' + Winwer.money(totalBal) + '</div></div>' +
+      '<div class="stat"><div class="k">订单总数</div><div class="v">' + totalOrders + '</div></div>' +
+      '<div class="stat"><div class="k">累计消费</div><div class="v">' + Winwer.money(totalSpent) + '</div></div>';
+
+    var rows = names.map(function(n){
+      var u = s.users[n];
+      var acc = Winwer.ACCOUNTS.filter(function(a){ return a.name === n; })[0] || {};
+      var spent = (u.orders || []).reduce(function(a, o){ return a + o.price; }, 0);
+      return '<tr data-user="' + Winwer.esc(n) + '">' +
+        '<td><span class="u-name">' + Winwer.esc(n) + '</span>' + (acc.admin ? '<span class="tag-admin">管理员</span>' : '') + '</td>' +
+        '<td class="num">' + u.cardNo + '</td>' +
+        '<td class="num"><b>' + Winwer.money(u.balance) + '</b></td>' +
+        '<td class="num">' + (u.orders || []).length + '</td>' +
+        '<td class="num">' + Winwer.money(spent) + '</td>' +
+        '<td style="text-align:right;white-space:nowrap">' +
+          '<button class="link-btn" data-act="orders">订单</button>' +
+          '<button class="link-btn" data-act="grant">加款 10,000</button>' +
+        '</td></tr>' +
+        '<tr class="detail-row" style="display:none"><td colspan="6"><div class="detail-box"></div></td></tr>';
+    }).join('');
+    document.getElementById('userRows').innerHTML = rows;
+
+    // 反馈
+    var fb = s.feedback || [];
+    document.getElementById('fbList').innerHTML = fb.length ? fb.slice(0, 20).map(function(f){
+      return '<div class="fb-item">' + Winwer.esc(f.text) +
+        '<div class="fb-meta">' + Winwer.esc(f.name) + ' · ' + Winwer.esc(f.contact || '未留联系方式') + ' · ' + Winwer.fmtTime(f.ts) + '</div></div>';
+    }).join('') : '<div class="empty-mini">暂时还没有反馈。</div>';
+  }
+
+  document.getElementById('userRows').addEventListener('click', function(e){
+    var btn = e.target.closest('[data-act]');
+    if (!btn) return;
+    var tr = btn.closest('tr');
+    var name = tr.dataset.user;
+    var act = btn.dataset.act;
+
+    if (act === 'grant') {
+      Winwer.grant(name, 10000);
+      Winwer.toast('已向 ' + name + ' 的黑金卡加款 RMB 10,000');
+      render();
+      return;
+    }
+
+    var detail = tr.nextElementSibling;
+    var box = detail.querySelector('.detail-box');
+    if (detail.style.display !== 'none' && detail.dataset.openFor === name) {
+      detail.style.display = 'none';
+      detail.dataset.openFor = '';
+      return;
+    }
+    var u = Winwer.state().users[name];
+    var orders = (u.orders || []).slice(0, 5);
+    box.innerHTML = orders.length ? orders.map(function(o){
+      var st = Winwer.orderStatus(o);
+      return '<div class="mini-order">' +
+        '<img src="' + o.img + '" alt="">' +
+        '<div><div class="mo-name">' + Winwer.esc(o.name) + '</div>' +
+        '<div class="mo-meta">' + Winwer.esc(o.subtitle) + ' · ' + o.id + '</div></div>' +
+        '<div class="mo-right">' + Winwer.money(o.price) + '<br>' + Winwer.esc(st.label) + '</div>' +
+        '</div>';
+    }).join('') : '<div class="empty-mini">该用户还没有订单。</div>';
+    detail.style.display = '';
+    detail.dataset.openFor = name;
+  });
+
+  document.getElementById('resetBtn').addEventListener('click', function(){
+    if (!confirm('重置会清空所有账号的余额、订单与反馈，确定继续？')) return;
+    try { localStorage.removeItem(Winwer.KEY); } catch (e) {}
+    location.reload();
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

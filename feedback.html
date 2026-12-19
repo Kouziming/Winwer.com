@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>意见反馈 - Winwer 官方网站</title>
+<link rel="stylesheet" href="assets/site.css">
+<style>
+  .fb-wrap{max-width:660px;margin:0 auto;padding:44px 20px 100px}
+  .fb-head{text-align:center;margin-bottom:26px}
+  .fb-head h1{font-size:clamp(28px,3.6vw,40px);font-weight:600;letter-spacing:-.015em}
+  .fb-head p{font-size:14px;color:var(--muted);margin-top:8px}
+  .fb-card{background:#fff;border:1px solid #ececef;border-radius:22px;padding:28px}
+  .fb-card .field:first-child{margin-top:0}
+  textarea{
+    width:100%;border:1px solid var(--hairline);background:#fff;border-radius:12px;padding:13px 15px;
+    font-size:15px;color:var(--text);outline:none;font-family:inherit;resize:vertical;min-height:130px;transition:.2s;
+  }
+  textarea:focus{border-color:var(--link);box-shadow:0 0 0 3px rgba(0,102,204,.14)}
+  select{
+    width:100%;border:1px solid var(--hairline);background:#fff;border-radius:12px;padding:13px 15px;
+    font-size:15px;color:var(--text);outline:none;font-family:inherit;appearance:none;
+  }
+  .fb-ok{display:none;text-align:center;padding:20px 0 6px}
+  .fb-ok.show{display:block;animation:popIn .4s cubic-bezier(.2,.8,.3,1.1)}
+  .fb-ok .ring{width:76px;height:76px;border-radius:50%;background:rgba(7,193,96,.1);display:flex;align-items:center;justify-content:center;margin:0 auto 16px}
+  .fb-ok .ring path{stroke:#07c160;stroke-width:5;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:48;stroke-dashoffset:48;animation:draw .5s .1s cubic-bezier(.65,0,.35,1) forwards}
+  @keyframes draw{to{stroke-dashoffset:0}}
+  @keyframes popIn{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+
+<div class="global-overlay"></div>
+<div id="site-header"></div>
+
+<main class="fb-wrap">
+  <div class="fb-head">
+    <h1>意见反馈</h1>
+    <p>用着不顺手的地方，都可以告诉我们</p>
+  </div>
+
+  <div class="fb-card">
+    <form id="fbForm">
+      <div class="field">
+        <label for="fbName">你的名字</label>
+        <input id="fbName" type="text" placeholder="怎么称呼你？">
+      </div>
+      <div class="field">
+        <label for="fbType">反馈类型</label>
+        <select id="fbType">
+          <option>使用体验</option>
+          <option>页面显示问题</option>
+          <option>黑金卡与充值</option>
+          <option>订单与物流</option>
+          <option>其他</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="fbContact">联系方式（选填）</label>
+        <input id="fbContact" type="text" placeholder="邮箱或手机号，方便我们回复你">
+      </div>
+      <div class="field">
+        <label for="fbText">反馈内容</label>
+        <textarea id="fbText" placeholder="详细描述一下遇到的问题或建议…" required></textarea>
+      </div>
+      <button class="btn btn--block" type="submit" style="margin-top:22px">提交反馈</button>
+    </form>
+
+    <div class="fb-ok" id="fbOk">
+      <div class="ring"><svg width="36" height="36" viewBox="0 0 60 60"><path d="M12 31l12 12 24-27"></path></svg></div>
+      <h3 style="font-size:20px;font-weight:600">已收到，谢谢你的反馈</h3>
+      <p style="font-size:13px;color:var(--muted);margin-top:8px">内容已保存在本地，管理员可以在后台看到。</p>
+      <button class="btn btn--ghost" type="button" id="fbAgain" style="margin-top:20px">再写一条</button>
+    </div>
+  </div>
+</main>
+
+<footer id="site-footer"></footer>
+
+<script src="assets/site.js"></script>
+<script>
+(function(){
+  var u = Winwer.currentUser();
+  if (u) document.getElementById('fbName').value = u.name;
+
+  document.getElementById('fbForm').addEventListener('submit', function(e){
+    e.preventDefault();
+    var text = document.getElementById('fbText').value.trim();
+    if (!text) { Winwer.toast('写点什么再提交吧'); return; }
+    var s = Winwer.state();
+    s.feedback = s.feedback || [];
+    s.feedback.unshift({
+      name: document.getElementById('fbName').value.trim() || '匿名',
+      contact: document.getElementById('fbContact').value.trim(),
+      type: document.getElementById('fbType').value,
+      text: text,
+      ts: Date.now()
+    });
+    Winwer.saveState(s);
+    document.getElementById('fbForm').style.display = 'none';
+    document.getElementById('fbOk').classList.add('show');
+  });
+
+  document.getElementById('fbAgain').addEventListener('click', function(){
+    document.getElementById('fbText').value = '';
+    document.getElementById('fbOk').classList.remove('show');
+    document.getElementById('fbForm').style.display = '';
+  });
+})();
+</script>
+</body>
+</html>
