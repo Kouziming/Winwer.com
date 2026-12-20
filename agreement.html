@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>用户协议 - Winwer 官方网站</title>
+<link rel="stylesheet" href="assets/site.css">
+<style>
+  .doc{max-width:760px;margin:0 auto;padding:48px 20px 90px}
+  .doc h1{font-size:clamp(30px,4vw,42px);font-weight:600;letter-spacing:-.015em}
+  .doc .meta{font-size:12px;color:var(--muted);margin-top:10px;padding-bottom:18px;border-bottom:1px solid #ececef}
+  .doc h2{font-size:19px;font-weight:600;margin:34px 0 10px}
+  .doc p{font-size:14px;color:#424245;line-height:1.85;margin-top:10px}
+  .doc ul{margin:10px 0 0 20px}
+  .doc li{font-size:14px;color:#424245;line-height:1.85}
+  .doc .callout{background:#f5f5f7;border-radius:14px;padding:18px 20px;margin-top:22px;font-size:13px;color:#424245;line-height:1.8}
+</style>
+</head>
+<body>
+
+<div class="global-overlay"></div>
+<div id="site-header"></div>
+
+<main class="doc">
+  <h1>Winwer 网站用户协议</h1>
+  <p class="meta">最后更新：2026 年 12 月 20 日 · 适用于本演示站点全部页面</p>
+
+  <div class="callout">
+    本站是一个个人学习用的演示项目，所有产品、价格、卡号、余额、物流信息均为虚构内容，不构成任何真实交易，也不会产生真实扣款。页面中出现的产品图片来自公开网络素材，版权归原权利人所有。
+  </div>
+
+  <h2>一、账号与登录</h2>
+  <p>本站采用「姓名 + 密码」的方式登录，账号名单由站点维护者预先设定，不开放自助注册。</p>
+  <ul>
+    <li>你可使用名单内的姓名与对应密码登录本站。</li>
+    <li>账号分为普通持卡人与管理员两类。管理员登录后将直接进入后台管理页面。</li>
+    <li>登录状态保存在本机浏览器的本地存储中，清除浏览器数据后需要重新登录。</li>
+  </ul>
+
+  <h2>二、刘寇国黑金卡</h2>
+  <p>每位登录用户默认持有一张刘寇国黑金卡（虚拟）。该卡具有以下特性：</p>
+  <ul>
+    <li>卡面展示持卡人姓名、卡号、会员等级与当前余额。</li>
+    <li>初始余额为随机分配，且不低于 RMB 100,000。</li>
+    <li>下单时直接从卡内余额中扣款，不产生真实资金流动。</li>
+    <li>余额不足时无法完成下单，系统会提示差额并引导充值。</li>
+  </ul>
+
+  <h2>三、充值</h2>
+  <p>充值支持微信支付与支付宝两种方式，并可输入任意金额。为演示支付流程，页面会要求输入 6 位支付密码，任意 6 位数字均视为通过，且不会向任何支付渠道发起真实请求。</p>
+  <p>充值成功后余额立即增加，并展示充值成功动画。充值记录只保存在本机浏览器中。</p>
+
+  <h2>四、订单与物流</h2>
+  <p>下单成功后会生成订单号，并自动进入物流流程。物流状态依次为：订单已提交、支付成功、仓库打包中、已发货、运输中、派送中、已签收。</p>
+  <p>为便于观察演示效果，物流节点按秒推进（约 11 分钟走完全流程），并非真实运输时效。刷新页面或重新进入账户页面，进度会依据下单时间继续推进，不会重置。</p>
+
+  <h2>五、数据存储</h2>
+  <p>本站没有服务器，所有账号余额、订单与反馈数据都保存在你本机浏览器的 localStorage 中。更换浏览器、清除浏览器数据或使用无痕模式，都会导致数据丢失。管理员可在后台点击「重置演示数据」清空全部数据。</p>
+
+  <h2>六、免责声明</h2>
+  <p>本站产品名称、外观与描述均为虚构，与任何真实公司、品牌无关。「刘寇国黑金卡」为本站虚构会员卡，不具备任何支付、信贷或储值功能。请勿将本站用于任何商业用途。</p>
+
+  <h2>七、协议变更</h2>
+  <p>站点维护者可能不定期更新本协议。继续使用本站即视为接受更新后的内容。</p>
+</main>
+
+<footer id="site-footer"></footer>
+
+<script src="assets/site.js"></script>
+</body>
+</html>
